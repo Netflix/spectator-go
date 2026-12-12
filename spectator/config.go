@@ -8,6 +8,8 @@ import (
 	"time"
 )
 
+const defaultFlushInterval = 5 * time.Second
+
 // Config represents the Registry's configuration.
 type Config struct {
 	location        string
@@ -105,6 +107,12 @@ func newConfig(
 	}
 
 	mergedTags := calculateExtraCommonTags(extraCommonTags, includeEnvTags)
+
+	// The buffers need a positive interval: time.NewTicker panics on zero or less,
+	// and time.AfterFunc would reschedule the flush in a tight loop.
+	if flushInterval <= 0 {
+		flushInterval = defaultFlushInterval
+	}
 
 	return &Config{
 		location:        location,
