@@ -245,3 +245,15 @@ func TestConfigMergesIgnoresTagsWithPassedInValuesEmptyValues(t *testing.T) {
 		t.Errorf("Expected tags %#v, got %#v", expectedTags, meterId.Tags())
 	}
 }
+
+func TestNewConfigWithBuffer_DefaultsNonPositiveFlushInterval(t *testing.T) {
+	for _, interval := range []time.Duration{0, -time.Second} {
+		config, err := NewConfigWithBuffer("memory", nil, nil, 1024, interval)
+		if err != nil {
+			t.Fatalf("Unexpected error: %v", err)
+		}
+		if config.flushInterval != 5*time.Second {
+			t.Errorf("flushInterval %v: expected the 5s default, got %v", interval, config.flushInterval)
+		}
+	}
+}

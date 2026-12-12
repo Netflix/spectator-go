@@ -405,3 +405,21 @@ func TestNewRegistryWithNilConfig(t *testing.T) {
 		t.Errorf("Registry should return an error for nil config, got nil")
 	}
 }
+
+// A zero flushInterval must not crash the LowLatencyBuffer's flush goroutine
+// (time.NewTicker panics on a non-positive interval) or spin the LineBuffer's
+// flush timer.
+func TestNewRegistry_ZeroFlushIntervalWithBuffers(t *testing.T) {
+	for _, bufferSize := range []int{1024, 200000} {
+		config, err := NewConfigWithBuffer("udp", nil, nil, bufferSize, 0)
+		if err != nil {
+			t.Fatalf("Unexpected error: %v", err)
+		}
+		r, err := NewRegistry(config)
+		if err != nil {
+			t.Fatalf("Unexpected error: %v", err)
+		}
+		r.Counter("test", nil).Increment()
+		r.Close()
+	}
+}
